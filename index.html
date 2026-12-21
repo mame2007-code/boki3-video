@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="日商簿記3級の大問2・3（帳簿・伝票・試算表・決算整理・精算表・財務諸表）を、動く図解とナレーションで予習する全14本の動画講座">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="簿記3級ムービー">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>簿記3級 大問2・3 予習ムービー</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="home" class="hidden"></div>
+<div id="terms" class="hidden"></div>
+
+<div id="player" class="hidden">
+  <div class="ptop">
+    <button id="bBack">← 一覧</button>
+    <div class="ttl" id="pTitle"></div>
+  </div>
+  <div class="pmain">
+    <div class="pleft">
+      <div class="screen">
+        <div class="stage-wrap">
+          <div id="stage">
+            <div class="shead"><span class="lno" id="sLno"></span><span class="stt" id="sTitle"></span><span class="part" id="sPart"></span></div>
+            <div class="layer"></div>
+            <svg class="arrows" viewBox="0 0 1280 720"></svg>
+          </div>
+          <div class="bigplay hidden" id="bigplay"><span>▶</span></div>
+          <div class="overlay think hidden" id="think"><div class="ov">✏️ <b>一時停止中</b>　考えたら ▶ で解説へ</div></div>
+          <div class="overlay hidden" id="endov"></div>
+        </div>
+        <div class="subs" id="subs"></div>
+      </div>
+      <div class="prog" id="prog"></div>
+      <div class="ctrl">
+        <button id="bPrev" title="前へ（←）">⏮</button>
+        <button id="bPlay" class="play" title="再生／一時停止（スペース）">▶</button>
+        <button id="bNext" title="次へ（→）">⏭</button>
+        <span class="time" id="time"></span>
+        <span style="flex:1"></span>
+        <select id="rate" title="再生速度">
+          <option value="0.8">0.8倍</option><option value="1">1.0倍</option><option value="1.2">1.2倍</option><option value="1.4">1.4倍</option><option value="1.6">1.6倍</option>
+        </select>
+        <button id="bSubs" title="字幕（C）">字幕</button>
+        <button id="bFull" title="全画面（F）">⛶</button>
+        <button id="bBack2" class="mob-only" title="一覧へ">一覧</button>
+      </div>
+      <div class="rotate-hint">📱 スマホを<b>横向き</b>にすると大きく見られます</div>
+    </div>
+    <div class="pside" id="pSide"></div>
+  </div>
+</div>
+
+<script src="js/key.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/durations.js"></script>
+<script src="lessons/_lib.js"></script>
+<script src="lessons/l00.js"></script>
+<script src="lessons/l01.js"></script>
+<script src="lessons/l02.js"></script>
+<script src="lessons/l03.js"></script>
+<script src="lessons/l04.js"></script>
+<script src="lessons/l05.js"></script>
+<script src="lessons/l06.js"></script>
+<script src="lessons/l07.js"></script>
+<script src="lessons/l08.js"></script>
+<script src="lessons/l09.js"></script>
+<script src="lessons/l10.js"></script>
+<script src="lessons/l11.js"></script>
+<script src="lessons/l12.js"></script>
+<script src="lessons/l13.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>

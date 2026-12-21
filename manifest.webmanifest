@@ -1,0 +1,16 @@
+{
+  "name": "簿記3級 大問2・3 予習ムービー",
+  "short_name": "簿記3級ムービー",
+  "description": "日商簿記3級の大問2・3を、動く図解とナレーションで予習する全14本の動画講座",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
