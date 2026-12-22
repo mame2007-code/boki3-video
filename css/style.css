@@ -118,8 +118,6 @@ button { font-family: inherit; cursor: pointer; }
   .howto { grid-template-columns: 1fr; }
   .term { grid-template-columns: 1fr; gap: 2px; }
 }
-:fullscreen .pleft, .pleft:fullscreen { background: #000; justify-content: center; padding: 10px; }
-.pleft:fullscreen .screen { width: min(100%, calc((100vh - 200px) * 16 / 9)); margin: 0 auto; }
 
 /* ================= 黒板の部品 ================= */
 .el { position: absolute; }
@@ -263,7 +261,7 @@ td.hl, tr.hl td { background: #fff1d6 !important; }
 /* ================= スマホ ================= */
 .mob-only, .rotate-hint { display: none; }
 .stage-wrap, .ctrl button, .prog, .card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.nofs #bFull { display: none; }
+#bExit { display: none; }
 
 /* たて向きのスマホ：動画を横いっぱいに、ヒントを出す */
 @media (max-width: 700px) and (orientation: portrait) {
@@ -285,7 +283,7 @@ td.hl, tr.hl td { background: #fff1d6 !important; }
   .ctrl button { height: 44px; min-width: 44px; padding: 0 10px; }
   .ctrl select { height: 44px; }
   .ctrl .time { font-size: 13px; }
-  .rotate-hint { display: block; margin: 10px 10px 0; padding: 8px 12px; border-radius: 10px; background: #1e293b; color: #cbd5e1; font-size: 13.5px; text-align: center; }
+  .rotate-hint { display: block; width: calc(100% - 20px); border: 0; margin: 10px 10px 0; padding: 8px 12px; border-radius: 10px; background: #1e293b; color: #cbd5e1; font-size: 13.5px; text-align: center; }
   .rotate-hint b { color: #fcd34d; }
   .pside { margin: 0 10px; max-height: none; }
   .overlay.think .ov { font-size: 14px; padding: 8px 14px; }
@@ -323,5 +321,24 @@ td.hl, tr.hl td { background: #fff1d6 !important; }
   #endov .ov { padding: 14px 18px; }
   #endov .ov h3 { font-size: 18px; }
   #endov .btn { padding: 9px 14px; font-size: 14px; }
-  .pleft:fullscreen .screen { width: auto; }
 }
+
+/* ================= 全画面（body.cine） ================= */
+html:has(body.cine), body.cine { overflow: hidden; background: #000; }
+body.cine .pleft { position: fixed; z-index: 1000; left: 0; top: 0; width: var(--cw); height: var(--ch); padding: 0; background: #000; cursor: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+body.cine .pleft.rot { left: var(--vw); transform: rotate(90deg); transform-origin: 0 0; }
+body.cine .screen { display: block; border-radius: 0; background: #000; overflow: visible; }
+body.cine .stage-wrap { width: var(--sw); margin: 0 auto; }
+body.cine .subs { width: var(--cw); height: var(--sh); min-height: 0; padding: 2px 50px; font-size: var(--sfs); line-height: 1.45; background: #000; align-items: center; justify-content: center; overflow: hidden; }
+body.cine .subs.off { display: none; }
+body.cine .rotate-hint, body.cine #bBack2 { display: none; }
+body.cine .prog, body.cine .ctrl, body.cine #bExit { position: absolute; z-index: 70; opacity: 0; pointer-events: none; transition: opacity .25s; }
+body.cine.ui-on .prog, body.cine.ui-on .ctrl, body.cine.ui-on #bExit { opacity: 1; pointer-events: auto; }
+body.cine.ui-on .pleft { cursor: default; }
+body.cine .prog { left: 60px; right: 60px; bottom: 62px; margin: 0; z-index: 71; }
+body.cine .ctrl { left: 0; right: 0; bottom: 0; padding: 36px 56px 12px; flex-wrap: nowrap; justify-content: flex-start; gap: 8px; background: linear-gradient(transparent, rgba(8, 12, 24, .88) 38%); }
+body.cine .ctrl > span[style] { display: block; }
+body.cine .ctrl .time { width: auto; order: 0; font-size: 14px; color: #e2e8f0; white-space: nowrap; }
+body.cine #bExit { display: grid; place-items: center; top: 12px; right: 14px; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(8, 12, 24, .75); color: #fff; font-size: 20px; }
+body.cine.ui-on .overlay.think { padding-bottom: 104px; }

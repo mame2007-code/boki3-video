@@ -60,7 +60,7 @@
       <div class="howto">
         <div><b>① 1講ずつ見る</b>テキストのその範囲を読む前に、対応する講を1本見ておくと、読むスピードがぐっと上がります。</div>
         <div><b>② 例題で止まって考える</b>例題では動画が自動で一時停止します。紙とペンで解いてから ▶ を押しましょう。</div>
-        <div><b>③ 用語集でふりかえる</b>各講の重要用語は動画の横（スマホでは下）の一覧と「用語集」にまとまっています。スマホは横向きで見るのがおすすめです。</div>
+        <div><b>③ 用語集でふりかえる</b>各講の重要用語は動画の横（スマホでは下）の一覧と「用語集」にまとまっています。スマホでは ⛶ の全画面がおすすめです。</div>
       </div>
       <div class="legend">
         <span style="background:var(--as)">資産</span><span style="background:var(--li)">負債</span><span style="background:var(--eq)">純資産</span><span style="background:var(--ex)">費用</span><span style="background:var(--re)">収益</span><span style="background:var(--mi)">資産のマイナス（評価勘定）</span>
@@ -184,7 +184,16 @@
 
   function showSub(i) {
     const st = P.info.flat[i].st;
-    $('#subs').innerHTML = E.md(K.subText(st.say));
+    $('#subs').innerHTML = '<div>' + E.md(K.subText(st.say)) + '</div>';
+    fitSub();
+  }
+  // 全画面の字幕は2行の帯に収まるまで文字を小さくする
+  function fitSub() {
+    const el = $('#subs');
+    el.style.fontSize = '';
+    if (!cine.on || !cine.subs() || !el.firstElementChild) return;
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (fs > 10 && el.firstElementChild.offsetHeight > el.clientHeight) el.style.fontSize = (fs -= 0.5) + 'px';
   }
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms / set.rate));
@@ -364,7 +373,7 @@
     pr.innerHTML = h;
     const at = (e) => {
       const r = pr.getBoundingClientRect();
-      const t = ((e.clientX - r.left) / r.width) * tot;
+      const t = (E.rot ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width) * tot;
       let i = 0;
       P.info.flat.forEach((f, k) => { if (f.t0 <= t) i = k; });
       return i;
@@ -391,8 +400,65 @@
 
   // ---- 画面の大きさ ----
   function fit() {
+    if (cine.on) cine.layout();
     const w = $('.stage-wrap').clientWidth;
     $('#stage').style.transform = `scale(${w / 1280})`;
+    fitSub();
+  }
+
+  // ---- 全画面 ----
+  // 見た目は CSS（body.cine）で画面いっぱいにする。使える端末ではブラウザ本体の全画面も重ねる。
+  // iPhone は本体の全画面が使えないので CSS だけ。スマホを縦に持っているときは90度回して表示する。
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const isTouch = () => matchMedia('(pointer: coarse)').matches;
+  const cine = {
+    on: false, timer: 0,
+    subs() { return set.cineSubs != null ? set.cineSubs : set.subs && !isTouch(); },
+    layout() {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const rot = vh > vw && vw < 700;
+      const W = rot ? vh : vw, H = rot ? vw : vh;
+      const pl = $('.pleft');
+      E.rot = rot;
+      pl.classList.toggle('rot', rot);
+      const fs = Math.max(14, Math.min(28, W / 48));
+      const sh = this.subs() ? Math.round(fs * 1.45 * 2 + 10) : 0; // 字幕の帯（2行ぶん）
+      const v = { '--vw': vw, '--cw': W, '--ch': H, '--sw': Math.floor(Math.min(W, ((H - sh) * 16) / 9)), '--sh': sh, '--sfs': fs };
+      for (const k in v) pl.style.setProperty(k, v[k] + 'px');
+    },
+    ui(show) {
+      clearTimeout(this.timer);
+      document.body.classList.toggle('ui-on', show);
+      if (show) this.timer = setTimeout(() => this.ui(false), 3500);
+    },
+    enter() {
+      if (this.on) return;
+      this.on = true;
+      document.body.classList.add('cine');
+      subsUI(); fit(); this.ui(true);
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) return;
+      // Android：本体の全画面にしたら横向きに固定（できない端末は何もしない）
+      const lock = () => { try { if (isTouch() && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
+      try { const r = req.call(el); if (r && r.then) r.then(lock).catch(() => {}); else lock(); } catch (e) {}
+    },
+    exit() {
+      if (!this.on) return;
+      this.on = false;
+      E.rot = false;
+      clearTimeout(this.timer);
+      document.body.classList.remove('cine', 'ui-on');
+      $('.pleft').classList.remove('rot');
+      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      subsUI(); fit();
+    },
+    toggle() { this.on ? this.exit() : this.enter(); },
+  };
+  function subsUI() {
+    const on = cine.on ? cine.subs() : set.subs;
+    $('#subs').classList.toggle('off', !on);
+    $('#bSubs').classList.toggle('on', on);
   }
 
   // ---- ルーティング ----
@@ -406,6 +472,7 @@
       fit();
       openLesson(h);
     } else {
+      cine.exit();
       stopAll();
       P.playing = false;
       if (h === 'terms') { renderTerms(); $('#terms').classList.remove('hidden'); }
@@ -418,39 +485,28 @@
     E.init($('#stage'));
     setRate(set.rate);
     $('#rate').value = String(set.rate);
-    $('#subs').classList.toggle('off', !set.subs);
-    $('#bSubs').classList.toggle('on', set.subs);
+    subsUI();
     $('#bPlay').onclick = toggle;
     $('#bPrev').onclick = () => seek(P.i - (P.inStep || !P.done ? 1 : 0));
     $('#bNext').onclick = () => seek(P.i + 1);
     $('#bBack').onclick = () => (location.hash = '#/');
-    // 全画面：iPhone の Safari は要素の全画面ができないので、ボタンを隠して「横向き」で大きくする
-    const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
-    if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) document.body.classList.add('nofs');
-    $('#bFull').onclick = () => {
-      const el = $('.pleft');
-      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      else {
-        const req = el.requestFullscreen || el.webkitRequestFullscreen;
-        if (!req) return;
-        const r = req.call(el);
-        // Android：全画面にしたら横向きに固定（できない端末は何もしない）
-        const lock = () => { try { if (screen.orientation && screen.orientation.lock && matchMedia('(pointer: coarse)').matches) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} };
-        if (r && r.then) r.then(lock).catch(() => {}); else lock();
-      }
-    };
-    $('#bBack2').onclick = () => {
-      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      location.hash = '#/';
-    };
+    $('#bFull').onclick = () => cine.toggle();
+    $('#bExit').onclick = () => cine.exit();
+    $('#bBack2').onclick = () => (location.hash = '#/');
     $('#bSubs').onclick = () => {
-      set.subs = !set.subs; saveSet();
-      $('#subs').classList.toggle('off', !set.subs);
-      $('#bSubs').classList.toggle('on', set.subs);
+      if (cine.on) set.cineSubs = !cine.subs(); else set.subs = !set.subs;
+      saveSet(); subsUI(); fit();
     };
     $('#rate').onchange = (e) => setRate(+e.target.value);
     $('#think').onclick = play;
-    $('.stage-wrap').onclick = (e) => { if (!e.target.closest('.overlay,.bigplay')) toggle(); };
+    $('.pleft').addEventListener('click', (e) => {
+      if (e.target.closest('.overlay,.bigplay')) return;
+      if (e.target.closest('.prog,.ctrl,#bExit')) { if (cine.on) cine.ui(true); return; }
+      // 全画面のタッチ操作では、タップ＝ボタンの表示・非表示（再生は ▶ で）
+      if (cine.on && (e.pointerType === 'touch' || isTouch())) return cine.ui(!document.body.classList.contains('ui-on'));
+      if (cine.on || e.target.closest('.stage-wrap')) toggle();
+    });
+    $('.pleft').addEventListener('mousemove', () => { if (cine.on && !isTouch()) cine.ui(true); });
     document.addEventListener('keydown', (e) => {
       if ($('#player').classList.contains('hidden') || e.target.tagName === 'INPUT') return;
       if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
@@ -458,10 +514,13 @@
       else if (e.key === 'ArrowLeft') seek(P.i - 1);
       else if (e.key === 'f') $('#bFull').click();
       else if (e.key === 'c') $('#bSubs').click();
+      else if (e.key === 'Escape') cine.exit();
     });
     new ResizeObserver(fit).observe($('.stage-wrap'));
-    document.addEventListener('fullscreenchange', () => setTimeout(fit, 50));
-    document.addEventListener('webkitfullscreenchange', () => setTimeout(fit, 50));
+    const onFs = () => { if (!fsEl()) cine.exit(); setTimeout(fit, 50); };
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('webkitfullscreenchange', onFs);
+    window.addEventListener('resize', fit);
     window.addEventListener('orientationchange', () => setTimeout(fit, 300));
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
     if (window.speechSynthesis) speechSynthesis.getVoices();

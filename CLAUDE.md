@@ -14,3 +14,4 @@
 - GitHub Pages（public）：https://mame2007-code.github.io/boki3-video/ （リポジトリ mame2007-code/boki3-video、main ブランチのルート）
 - スマホ対応：横向きで「左に動画・右に字幕と操作」レイアウト（css/style.css の「スマホ」節）。ホーム画面に追加できる（manifest.webmanifest・sw.js・icons/）。
 - `_lib.js` があるので `.nojekyll` は消さないこと。sw.js の FILES を変えたら CACHE の版を上げる。
+- 全画面：js/player.js の `cine`＋css の `body.cine`。CSSで画面いっぱいにし、使える端末ではブラウザ本体の全画面も重ねる（iPhoneはCSSのみ）。縦持ちスマホは `.pleft.rot` で90度回す。回転中は `E.rot=true` で、engine.js の座標計算と進行バーが縦横を入れ替える。字幕の有無は全画面用に `set.cineSubs`（スマホは初期オフ）。

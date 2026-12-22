@@ -85,12 +85,15 @@
 
   // ---- 位置の取得（ステージ座標）----
   function scale() {
-    return E.stage.getBoundingClientRect().width / 1280 || 1;
+    const r = E.stage.getBoundingClientRect();
+    return (E.rot ? r.height : r.width) / 1280 || 1;
   }
   function rectOfEl(node) {
     const s = scale();
     const sr = E.stage.getBoundingClientRect();
     const r = node.getBoundingClientRect();
+    // E.rot：全画面で90度回して表示しているとき（画面の下方向＝ステージの右方向）
+    if (E.rot) return { x: (r.top - sr.top) / s, y: (sr.right - r.right) / s, w: r.height / s, h: r.width / s };
     return { x: (r.left - sr.left) / s, y: (r.top - sr.top) / s, w: r.width / s, h: r.height / s };
   }
   function cellNode(id, row, col) {
